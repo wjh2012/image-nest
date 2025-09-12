@@ -8,7 +8,7 @@ import { SessionSerializer } from './session.serializer';
 
 @Module({
   imports: [UsersModule, PassportModule.register({ session: true })],
-  providers: [AuthService, LocalStrategy, SessionSerializer],
   controllers: [AuthController],
+  providers: [AuthService, LocalStrategy, SessionSerializer],
 })
 export class AuthModule {}

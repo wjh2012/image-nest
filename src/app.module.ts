@@ -5,9 +5,9 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { ImagesModule } from './images/images.module';
 import { APP_GUARD } from '@nestjs/core';
-import { LocalAuthGuard } from './auth/guards/local-auth.guard';
 import { ConfigModule } from '@nestjs/config';
 import configuration from '../config/configuration';
+import { AuthenticatedGuard } from './auth/guards/authenticated.guard';
 
 @Module({
   imports: [
@@ -24,7 +24,7 @@ import configuration from '../config/configuration';
     AppService,
     {
       provide: APP_GUARD,
-      useClass: LocalAuthGuard,
+      useClass: AuthenticatedGuard,
     },
   ],
 })

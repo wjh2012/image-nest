@@ -12,19 +12,18 @@ export class SessionSerializer extends PassportSerializer {
   }
 
   serializeUser(user: SafeUser, done: (err: any, id?: any) => void) {
+    console.log('[SERIALIZE]', user);
     done(null, user.userId);
   }
 
-  async deserializeUser(userId: number, done: (err: any, user?: any) => void) {
-    const user = await this.usersService.findOneByUsername(
-      await (async () => {
-        const all = [await this.usersService.findOneByUsername('alice')];
-        return all.find((u) => u?.userId === userId)?.username ?? '';
-      })(),
-    );
-
-    if (!user) return done(null, null);
-    const { password, ...safe } = user;
-    done(null, safe as SafeUser);
+  async deserializeUser(userId: number, done) {
+    try {
+      const user = await this.usersService.findOneByUserId(userId);
+      if (!user) return done(null, false);
+      const { password, ...safe } = user;
+      return done(null, safe);
+    } catch (e) {
+      return done(e);
+    }
   }
 }

@@ -41,4 +41,7 @@ export class UsersService {
   async findOneByUsername(username: string): Promise<User | undefined> {
     return this.users.find((user) => user.username === username);
   }
+  async findOneByUserId(userId: number): Promise<User | undefined> {
+    return this.users.find((user) => user.userId === userId);
+  }
 }

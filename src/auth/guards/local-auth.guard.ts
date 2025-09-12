@@ -1,22 +1,31 @@
-import { ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  ExecutionContext,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY } from '../public.decorator';
+import { Request } from 'express';
 
 @Injectable()
 export class LocalAuthGuard extends AuthGuard('local') {
-  constructor(private reflector: Reflector) {
-    super();
-  }
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const can = (await super.canActivate(context)) as boolean;
+    if (!can) return false;
 
-  canActivate(context: ExecutionContext) {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    if (isPublic) {
-      return true;
+    const req: Request = context.switchToHttp().getRequest();
+
+    if (req.session?.regenerate) {
+      try {
+        await new Promise<void>((resolve, reject) =>
+          req.session.regenerate((err) => (err ? reject(err) : resolve())),
+        );
+      } catch (e) {
+        throw new InternalServerErrorException('세션 재발급 실패' + e.message);
+      }
     }
-    return super.canActivate(context);
+
+    await super.logIn(req);
+
+    return true;
   }
 }

@@ -1,5 +1,9 @@
 import { NestFactory } from '@nestjs/core';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import {
+  SwaggerModule,
+  DocumentBuilder,
+  SwaggerCustomOptions,
+} from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
@@ -24,7 +28,7 @@ async function bootstrap() {
         httpOnly: true,
         sameSite: 'lax',
         secure: false,
-        maxAge: 1000 * 60 * 60 * 24, // 1일
+        maxAge: 1000 * 60 * 60 * 24,
       },
     }),
   );
@@ -33,14 +37,21 @@ async function bootstrap() {
   app.use(passport.session());
 
   const config = new DocumentBuilder()
+    .addCookieAuth('connect.sid')
     .setTitle('Image-Nest')
     .setDescription('The Image-Nest API description')
     .setVersion('1.0')
     .addTag('tags')
     .build();
 
+  const customOptions: SwaggerCustomOptions = {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  };
+
   const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, documentFactory);
+  SwaggerModule.setup('api', app, documentFactory, customOptions);
 
   await app.listen(process.env.PORT ?? 3000);
 }
