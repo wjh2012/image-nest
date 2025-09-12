@@ -1,5 +1,6 @@
 export class User {
-  userId: number;
-  username: string;
+  id: number;
+  email: string;
   password: string;
+  displayName: string;
 }

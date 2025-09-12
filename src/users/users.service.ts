@@ -5,43 +5,62 @@ import { User } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
-  private readonly users = [
+  private users: User[] = [
     {
-      userId: 1,
-      username: 'john',
-      password: 'changeme',
+      id: 1,
+      email: 'test@test.com',
+      password: 'test',
+      displayName: 'test',
     },
     {
-      userId: 2,
-      username: 'maria',
-      password: 'guess',
+      id: 2,
+      email: 'john@john.com',
+      password: 'changeme',
+      displayName: 'john',
     },
   ];
 
   create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+    const newUser = {
+      id: this.users.length > 0 ? this.users[this.users.length - 1].id + 1 : 1,
+      ...createUserDto,
+    };
+    this.users.push(newUser);
+    return newUser;
   }
 
   findAll() {
-    return `This action returns all users`;
+    return this.users;
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} user`;
+    return this.users.find((user) => user.id === id);
   }
 
   update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+    const userIndex = this.users.findIndex((user) => user.id === id);
+    if (userIndex === -1) {
+      return null;
+    }
+    this.users[userIndex] = { ...this.users[userIndex], ...updateUserDto };
+    return this.users[userIndex];
   }
 
   remove(id: number) {
-    return `This action removes a #${id} user`;
+    const userIndex = this.users.findIndex((user) => user.id === id);
+    if (userIndex === -1) {
+      return null;
+    }
+    const deleted = this.users[userIndex];
+    this.users.splice(userIndex, 1);
+    return deleted;
   }
 
-  async findOneByUsername(username: string): Promise<User | undefined> {
-    return this.users.find((user) => user.username === username);
+  async findOneByEmail(email: string): Promise<User | undefined> {
+    return this.users.find((user) => user.email === email);
   }
+
   async findOneByUserId(userId: number): Promise<User | undefined> {
-    return this.users.find((user) => user.userId === userId);
+    return this.users.find((user) => user.id === userId);
   }
 }
