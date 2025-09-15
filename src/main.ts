@@ -9,6 +9,7 @@ import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { ConfigService } from '@nestjs/config';
 import session from 'express-session';
+import helmet from 'helmet';
 import passport from 'passport';
 
 async function bootstrap() {
@@ -16,6 +17,7 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
 
+  app.use(helmet());
   app.useGlobalPipes(new ValidationPipe());
   app.use(cookieParser());
 
