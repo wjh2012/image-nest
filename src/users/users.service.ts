@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 
@@ -8,23 +7,24 @@ export class UsersService {
   private users: User[] = [
     {
       id: 1,
-      email: 'test@test.com',
-      password: 'test',
-      displayName: 'test',
-    },
-    {
-      id: 2,
       email: 'john@john.com',
       password: 'changeme',
       displayName: 'john',
     },
   ];
 
-  create(createUserDto: CreateUserDto) {
-    const newUser = {
+  create(userData: {
+    email: string;
+    hashedPassword: string;
+    displayName: string;
+  }): User {
+    const newUser: User = {
       id: this.users.length > 0 ? this.users[this.users.length - 1].id + 1 : 1,
-      ...createUserDto,
+      email: userData.email,
+      password: userData.hashedPassword,
+      displayName: userData.displayName,
     };
+
     this.users.push(newUser);
     return newUser;
   }

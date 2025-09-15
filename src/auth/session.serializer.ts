@@ -13,7 +13,7 @@ export class SessionSerializer extends PassportSerializer {
 
   serializeUser(user: SafeUser, done: (err: any, id?: any) => void) {
     console.log('[SERIALIZE]', user);
-    done(null, user.userId);
+    done(null, user.id);
   }
 
   async deserializeUser(userId: number, done) {

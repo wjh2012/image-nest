@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -13,9 +14,27 @@ import { LoginDto } from './dto/login.dto';
 import type { Request, Response } from 'express';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { Public } from './public.decorator';
+import { RegisterDto } from './dto/register.dto';
+import { AuthService } from './auth.service';
 
 @Controller('auth')
 export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Public()
+  @Post('signup')
+  @HttpCode(200)
+  @ApiBody({ type: RegisterDto })
+  async signup(@Body() registerDto: RegisterDto) {
+    const user = await this.authService.register(
+      registerDto.email,
+      registerDto.password,
+      registerDto.displayName,
+    );
+
+    return { user };
+  }
+
   @Public()
   @UseGuards(LocalAuthGuard)
   @Post('login')
